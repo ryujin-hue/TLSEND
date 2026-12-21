@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
-import { APP_USER_ID } from "@/lib/config";
+import { requireAdmin, rtdbRequest } from "@/lib/firebase-rtdb";
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  const admin = await requireAdmin(request);
+  if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   try {
-    await prisma.sendJob.deleteMany({
-      where: { userId: APP_USER_ID },
-    });
-
+    await Promise.all([
+      rtdbRequest(admin, `sendJobs/${admin.uid}`, "DELETE"),
+      rtdbRequest(admin, `sendRecords/${admin.uid}`, "DELETE"),
+      rtdbRequest(admin, `history/${admin.uid}`, "DELETE"),
+    ]);
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ message: "Error clearing history" }, { status: 500 });
   }
 }
