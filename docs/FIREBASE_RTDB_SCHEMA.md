@@ -189,3 +189,16 @@ Firebase service credentials, Cloudflare API tokens and R2 credentials must neve
 ## Explicit non-actions
 
 This document does not create database records, deploy rules, migrate data, configure R2/Queues, or change production.
+
+## Fields currently written by the migration branch
+
+The running code uses the following concrete field names (the illustrative proposal above is not an import template):
+
+- `admins/{uid}`: `email`, `emailVerified`, `createdAt`, `updatedAt`.
+- `settings/{uid}`: `name`, `telegramId`, `botTokenCiphertext`, `botTokenIv`, `botTokenKeyVersion`, `updatedAt`.
+- `groups/{uid}/{groupId}`: `id`, `title`, `chatId`, `type`, `isActive`, `testStatus`, `testMessage`, `createdAt`, `updatedAt`.
+- `images/{uid}/{imageId}`: `id`, `objectKey`, `fileName`, `fileSize`, `mimeType`, `width`, `height`, `status`, `caption`, `createdAt`, `updatedAt`. Original bytes are in R2. Thumbnail derivatives are not yet generated.
+- `sendJobs/{uid}/{jobId}`: `id`, `status`, `totalSends`, `completedSends`, `failedSends`, `delayMs`, `sendAsAlbum`, `albumSize`, `caption`, `createdAt`, `startedAt`, `completedAt`, `updatedAt`.
+- `sendRecords/{uid}/{jobId}/{recordId}`: `id`, `jobId`, `imageId`, `groupId`, `status`, `telegramMsgId`, `errorMessage`, `retryCount`, `sentAt`, `createdAt`, `updatedAt`.
+
+The Queue consumer uses a Firebase service-account OAuth access token and enforces the configured administrator UID itself. That privileged credential is a Cloudflare Worker secret, not a repository file. Because service-account access bypasses RTDB rules, only the trusted consumer code may use it.
