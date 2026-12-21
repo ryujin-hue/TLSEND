@@ -172,10 +172,12 @@ async function processJob(env: Env, token: string, uid: string, jobId: string) {
     grouped.get(key)!.push(record);
   }
 
-  for (const [groupId, records] of grouped) {
+  const groupedEntries = Array.from(grouped.entries());
+  for (const [groupIndex, [groupId, records]] of groupedEntries.entries()) {
     const group = groups[groupId];
     if (!group) {
       for (const record of records) await updateRecord(env, token, `sendRecords/${base}/${jobId}/${record.id}`, { status: "failed", errorMessage: "Target group no longer exists" });
+      if (Number(job.delayMs) > 0 && groupIndex < groupedEntries.length - 1) await new Promise(resolve => setTimeout(resolve, Math.min(60_000, Number(job.delayMs))));
       continue;
     }
     const batchSize = job.sendAsAlbum ? Math.min(10, Math.max(2, Number(job.albumSize) || 10)) : 1;
@@ -207,7 +209,7 @@ async function processJob(env: Env, token: string, uid: string, jobId: string) {
           } catch (error) {
             const err = error as Error & { retryAfter?: number };
             failure = err.message;
-            if (attempt < 2) await new Promise(resolve => setTimeout(resolve, Math.min(30, err.retryAfter || (attempt + 1) * 2) * 1000));
+            if (attempt < 2) await new Promise(resolve => setTimeout(resolve, Math.min(300, Math.max(1, err.retryAfter || (attempt + 1) * 2)) * 1000));
           }
         }
         for (let index = 0; index < claimed.length; index++) {
@@ -220,6 +222,7 @@ async function processJob(env: Env, token: string, uid: string, jobId: string) {
       }
       if (Number(job.delayMs) > 0 && offset + batchSize < records.length) await new Promise(resolve => setTimeout(resolve, Math.min(60_000, Number(job.delayMs))));
     }
+    if (Number(job.delayMs) > 0 && groupIndex < groupedEntries.length - 1) await new Promise(resolve => setTimeout(resolve, Math.min(60_000, Number(job.delayMs))));
   }
 
   const [finalJob, finalRecords] = await Promise.all([db(env, token, jobPath), db(env, token, `sendRecords/${base}/${jobId}`)]);
