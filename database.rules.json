@@ -4,56 +4,56 @@
     ".write": false,
     "admins": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "settings": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "groups": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "images": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "sendJobs": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "sendRecords": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "history": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "activity": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     },
     "queueOutbox": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'muhammadrish94@gmail.com' && auth.token.email_verified === true"
+        ".read": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.uid == $uid && auth.token.email == 'muhammadrish94@gmail.com' && auth.token.email_verified == true"
       }
     }
   }
