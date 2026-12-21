@@ -97,7 +97,7 @@ export default function SendPage() {
                         setLogs(newLogs);
                     }
 
-                    if (data.status === 'completed' || data.status === 'failed' || data.status === 'cancelled') {
+                    if (data.status === 'completed' || data.status === 'partial' || data.status === 'failed' || data.status === 'cancelled') {
                         setSending(false);
                         toast.success(`Job ${data.status}`);
                     }
