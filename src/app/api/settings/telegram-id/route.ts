@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
-import { APP_USER_ID } from "@/lib/config";
+import { updateAdminSettings } from "@/lib/admin-settings";
+import { requireAdmin } from "@/lib/firebase-rtdb";
 
-export async function PUT(req: Request) {
+export async function PUT(request: Request) {
+  const admin = await requireAdmin(request);
+  if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   try {
-    const { telegramId } = await req.json();
-    await prisma.user.update({
-      where: { id: APP_USER_ID },
-      data: { telegramId: telegramId?.toString() },
-    });
+    const { telegramId } = await request.json();
+    await updateAdminSettings(admin, { telegramId: telegramId == null ? "" : String(telegramId).trim() });
     return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ message: "Error saving telegram ID" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ message: "Error saving Telegram ID" }, { status: 500 });
   }
 }
