@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const job = {
       id: jobId, status: "queued", totalSends: Object.keys(records).length,
       completedSends: 0, failedSends: 0,
-      delayMs: Math.max(0, Math.min(60000, Number(body.delayMs) || 1000)),
+      delayMs: Math.max(1000, Math.min(60000, Number(body.delayMs) || 1000)),
       sendAsAlbum: body.sendAsAlbum === true,
       albumSize: Math.max(2, Math.min(10, Number(body.albumSize) || 10)),
       caption: typeof body.caption === "string" ? body.caption.slice(0, 1024) : null,
