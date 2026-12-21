@@ -41,7 +41,7 @@ async function getGoogleKeys(forceRefresh = false): Promise<JsonWebKey[]> {
   }
 
   const cacheControl = response.headers.get("cache-control") ?? "";
-  const maxAge = Number(cacheControl.match(/max-age=(\\d+)/)?.[1] ?? 300);
+  const maxAge = Number(cacheControl.match(/max-age=(\d+)/)?.[1] ?? 300);
   cachedKeys = data.keys;
   keysExpireAt = Date.now() + Math.max(60, Math.min(maxAge, 3600)) * 1000;
   return cachedKeys;
@@ -112,6 +112,6 @@ export async function verifyFirebaseAdminToken(
 export function getBearerToken(request: Request): string | null {
   const value = request.headers.get("authorization");
   if (!value) return null;
-  const match = value.match(/^Bearer\\s+([^\\s]+)$/i);
+  const match = value.match(/^Bearer\s+([^\s]+)$/i);
   return match?.[1] ?? null;
 }
