@@ -1,6 +1,6 @@
 # TLSEND Firebase RTDB Schema Design
 
-**Status:** Design proposal only. Not deployed and not applied to live data.
+**Status:** Partially implemented in the migration branch. Not deployed and not applied to live data.
 **Project:** `tlsend`
 **Database URL:** `https://tlsend-default-rtdb.asia-southeast1.firebasedatabase.app`
 
