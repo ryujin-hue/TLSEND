@@ -1,6 +1,6 @@
 # TLSEND Firebase Authentication and Authorization Design
 
-**Status:** Design proposal only. No Firebase Authentication settings or RTDB rules were changed.
+**Status:** Implemented in the migration branch; Firebase project settings and RTDB rules have not been changed by the code commits.
 **Firebase project:** `tlsend`
 **Authorized administrator email configured for this project:** `muhammadrish94@gmail.com`
 
