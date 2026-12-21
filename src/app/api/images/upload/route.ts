@@ -1,75 +1,31 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
-import { APP_USER_ID, THUMBNAIL_SIZE } from "@/lib/config";
-import path from "path";
-import fs from "fs/promises";
-import { v4 as uuidv4 } from "uuid";
-import sharp from "sharp";
+import { getMediaBucket, createMediaUrl } from "@/lib/cloudflare-media";
+import { ALLOWED_TYPES, MAX_FILE_SIZE } from "@/lib/config";
+import { newRecordId, nowIso, requireAdmin, rtdbRequest } from "@/lib/firebase-rtdb";
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
+  const admin = await requireAdmin(request);
+  if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   try {
-    const formData = await req.formData();
-    const files = formData.getAll("files") as File[];
-
-    if (!files || files.length === 0) {
-      return NextResponse.json({ message: "No files uploaded" }, { status: 400 });
-    }
-
-    const uploadDir = path.join(process.cwd(), "public", "uploads", APP_USER_ID.toString());
-    await fs.mkdir(uploadDir, { recursive: true });
-
+    const formData = await request.formData();
+    const files = formData.getAll("files").filter((value): value is File => value instanceof File);
+    if (!files.length) return NextResponse.json({ message: "No files uploaded" }, { status: 400 });
+    if (files.length > 30) return NextResponse.json({ message: "Maximum 30 files per upload" }, { status: 400 });
+    const bucket = await getMediaBucket();
     const results = [];
-
     for (const file of files) {
-      const bytes = await file.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-
-      const ext = path.extname(file.name);
-      const fileName = `${uuidv4()}${ext}`;
-      const filePath = `/uploads/${APP_USER_ID}/${fileName}`;
-      const thumbFileName = `thumb-${fileName}`;
-      const thumbPath = `/uploads/${APP_USER_ID}/${thumbFileName}`;
-
-      const fullFilePath = path.join(process.cwd(), "public", filePath);
-      const fullThumbPath = path.join(process.cwd(), "public", thumbPath);
-
-      // Save original
-      await fs.writeFile(fullFilePath, buffer);
-
-      // Generate thumbnail
-      let width = null, height = null;
-      try {
-        const metadata = await sharp(buffer).metadata();
-        width = metadata.width;
-        height = metadata.height;
-
-        await sharp(buffer)
-          .resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, { fit: "cover" })
-          .jpeg({ quality: 80 })
-          .toFile(fullThumbPath);
-      } catch (err) {
-        console.error("Sharp error:", err);
-      }
-
-      const image = await prisma.image.create({
-        data: {
-          userId: APP_USER_ID,
-          fileName: file.name,
-          filePath,
-          thumbnailPath: thumbPath,
-          fileSize: file.size,
-          mimeType: file.type,
-          width,
-          height,
-        },
-      });
-
-      results.push(image);
+      if (!ALLOWED_TYPES.includes(file.type)) return NextResponse.json({ message: `Unsupported image type: ${file.type}` }, { status: 415 });
+      if (file.size <= 0 || file.size > MAX_FILE_SIZE) return NextResponse.json({ message: `${file.name} exceeds the 10 MB file limit` }, { status: 413 });
+      const id = newRecordId();
+      const objectKey = `${admin.uid}/images/${id}/original`;
+      await bucket.put(objectKey, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+      const now = nowIso();
+      const image = { id, objectKey, fileName: file.name, fileSize: file.size, mimeType: file.type, thumbnailPath: null, width: null, height: null, status: "ready", caption: null, createdAt: now, updatedAt: now };
+      await rtdbRequest(admin, `images/${admin.uid}/${id}`, "PUT", image);
+      results.push({ ...image, filePath: await createMediaUrl(objectKey) });
     }
-
-    return NextResponse.json(results);
+    return NextResponse.json(results, { status: 201 });
   } catch (error) {
-    console.error("Upload error:", error);
-    return NextResponse.json({ message: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ message: error instanceof Error ? error.message : "Upload failed" }, { status: 500 });
   }
 }
