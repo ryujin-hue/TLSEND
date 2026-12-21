@@ -167,6 +167,6 @@ Still outstanding before production:
 - Supply Firebase Web App public config to the deployment environment.
 - Test end-to-end on a staging project, including Telegram send, album, retry, cancel and media access.
 - Import existing PostgreSQL records/media if they must be retained. No production database data has been copied or deleted.
-- Thumbnail derivatives are not yet generated; current preview URLs serve the original R2 object.
+- Browser-side image processing now creates 300×300 JPEG thumbnails and records original dimensions; both original and thumbnail objects are stored in R2.
 
 The feature branch is not a production-ready replacement until the outstanding items pass. Keep the Vercel deployment and original PostgreSQL data intact during validation.
