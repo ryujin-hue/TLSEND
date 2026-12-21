@@ -1,12 +1,13 @@
 name: Cloudflare compatibility
 
 on:
-  pull_request:
-    branches:
-      - feat/telegram-bulk-sender-2940330112325066562
   push:
     branches:
       - feat/cloudflare-firebase-rtdb-migration
+
+concurrency:
+  group: cloudflare-check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
