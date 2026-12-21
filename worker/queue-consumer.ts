@@ -132,6 +132,20 @@ async function updateRecord(env: Env, token: string, path: string, patch: Record
   await db(env, token, path, "PATCH", { ...patch, updatedAt: new Date().toISOString() });
 }
 
+async function releaseClaims(env: Env, token: string, uid: string, jobId: string) {
+  const path = `sendRecords/${uid}/${jobId}`;
+  const records = await db(env, token, path).catch(() => ({ value: null, etag: null, status: 0 }));
+  for (const record of Object.values(records.value || {}) as SendRecord[]) {
+    if (record.status === "processing") {
+      await updateRecord(env, token, `${path}/${record.id}`, {
+        status: "pending",
+        claimedAt: null,
+        errorMessage: "Worker interrupted; queued for retry",
+      }).catch(() => {});
+    }
+  }
+}
+
 async function processJob(env: Env, token: string, uid: string, jobId: string) {
   if (uid !== "hcPVVvCySXT71PlBHbXoLAJBJvz2") throw new Error("Queue message rejected: unknown administrator");
   const base = `${uid}`;
@@ -220,15 +234,17 @@ async function processJob(env: Env, token: string, uid: string, jobId: string) {
 
 export default {
   async queue(batch: MessageBatch<any>, env: Env) {
-    const token = await firebaseAccessToken(env);
     for (const message of batch.messages) {
+      const body = message.body as { uid?: string; jobId?: string; version?: number };
+      let token: string | null = null;
       try {
-        const body = message.body as { uid: string; jobId: string; version: number };
+        token = await firebaseAccessToken(env);
         if (body.version !== 1 || !body.uid || !body.jobId) throw new Error("Invalid queue message");
         await processJob(env, token, body.uid, body.jobId);
         message.ack();
       } catch (error) {
         console.error("TLSEND queue job failed:", error instanceof Error ? error.message : "unknown error");
+        if (token && body.uid && body.jobId) await releaseClaims(env, token, body.uid, body.jobId);
         message.retry({ delaySeconds: 30 });
       }
     }
