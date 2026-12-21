@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdminSettings, updateAdminSettings } from "@/lib/admin-settings";
+import { getAdminSettings } from "@/lib/admin-settings";
 import { requireAdmin, rtdbRequest } from "@/lib/firebase-rtdb";
 import { telegramApi } from "@/lib/telegram-api";
 import { decryptTelegramToken } from "@/lib/telegram-token";
