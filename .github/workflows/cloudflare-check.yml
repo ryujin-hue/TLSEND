@@ -18,5 +18,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm install
+      - run: npm run lint
       - run: npx tsc --noEmit
       - run: npx @opennextjs/cloudflare build
