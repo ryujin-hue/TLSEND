@@ -1,0 +1,22 @@
+name: Cloudflare compatibility
+
+on:
+  pull_request:
+    branches:
+      - feat/telegram-bulk-sender-2940330112325066562
+  push:
+    branches:
+      - feat/cloudflare-firebase-rtdb-migration
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npx tsc --noEmit
+      - run: npx @opennextjs/cloudflare build
