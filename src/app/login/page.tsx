@@ -29,6 +29,7 @@ export default function LoginPage() {
       const response = await fetch("/api/auth/verify", { headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) {
         await getFirebaseAuth().signOut();
+        if (response.status === 503) throw new Error("Firebase Realtime Database rules are not configured yet. Apply database.rules.json before signing in.");
         throw new Error("This account is not authorized for TLSEND. Use the registered administrator account.");
       }
       router.replace("/");
