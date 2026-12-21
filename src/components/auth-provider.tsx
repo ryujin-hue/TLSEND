@@ -9,6 +9,9 @@ import {
 import { getFirebaseAuth } from "@/lib/firebase-client";
 
 type AuthState = { user: User | null; loading: boolean; configError: string | null };
+const ADMIN_UID = "hcPVVvCySXT71PlBHbXoLAJBJvz2";
+const ADMIN_EMAIL = "muhammadrish94@gmail.com";
+
 const AuthContext = createContext<AuthState>({ user: null, loading: true, configError: null });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -25,7 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
         if (nextUser) {
           const tokenResult = await nextUser.getIdTokenResult();
-          if (tokenResult.claims.email_verified !== true) {
+          if (nextUser.uid !== ADMIN_UID || nextUser.email !== ADMIN_EMAIL || tokenResult.claims.email_verified !== true) {
             await auth.signOut();
             setUser(null);
           } else {
