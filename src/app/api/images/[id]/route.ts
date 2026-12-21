@@ -9,7 +9,9 @@ export async function DELETE(request: Request, props: { params: Promise<{ id: st
     const { id } = await props.params;
     const image = await rtdbRequest<Record<string, any>>(admin, `images/${admin.uid}/${id}`, "GET");
     if (!image) return NextResponse.json({ message: "Image not found" }, { status: 404 });
-    if (image.objectKey) await (await getMediaBucket()).delete(image.objectKey);
+    const bucket = await getMediaBucket();
+    if (image.objectKey) await bucket.delete(image.objectKey);
+    if (image.thumbnailObjectKey) await bucket.delete(image.thumbnailObjectKey);
     await rtdbRequest(admin, `images/${admin.uid}/${id}`, "DELETE");
     return NextResponse.json({ message: "Image deleted" });
   } catch {
