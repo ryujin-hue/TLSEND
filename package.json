@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "next lint",
     "build:cloudflare": "opennextjs-cloudflare build",
     "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
@@ -66,6 +66,7 @@
     "tailwindcss": "^3.4.0",
     "typescript": "^5.0.0",
     "@opennextjs/cloudflare": "^1.16.0",
-    "wrangler": "^4.54.0"
+    "wrangler": "^4.54.0",
+    "@cloudflare/workers-types": "^4.20261222.0"
   }
 }
