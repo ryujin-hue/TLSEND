@@ -4,7 +4,7 @@
 **Audited branch:** `feat/cloudflare-firebase-rtdb-migration`  
 **Audited base commit:** `090bd40741c7731a8f692404014f3d16aa0b0d13`  
 **Audit date:** 2026-12-22  
-**Status:** Initial repository and architecture audit; no application code or production configuration changed.
+**Status:** Migration implementation in progress on the feature branch. Production Firebase, Cloudflare and Vercel resources remain unchanged.
 
 ## 1. Executive summary
 
@@ -12,9 +12,9 @@ TLSEND is a Next.js 15 App Router application for managing Telegram media sends.
 
 The requested target architecture (Cloudflare Workers/OpenNext, Firebase Authentication, Firebase Realtime Database, Cloudflare R2 and Queues) is feasible in principle, but it is **not a configuration-only migration**. The database access layer, file storage, Telegram transport, background processing, authentication and deployment runtime all need deliberate changes.
 
-The migration branch currently points to the base commit above. No migration implementation was present at the time of this audit.
+The baseline findings below describe the original Vercel implementation. The feature branch now contains a Firebase sign-in layer, RTDB-backed application API routes, R2 media storage, a Cloudflare Queue producer/consumer, encrypted Telegram token storage, OpenNext configuration and deployment workflows. CI validation and external resource configuration remain outstanding.
 
-## 2. Existing stack
+## 2. Original stack (baseline)
 
 - Next.js 15.5.15, React 19 and TypeScript.
 - Tailwind CSS 3 and Radix UI components.
@@ -147,3 +147,26 @@ Do not place service-account private keys, Telegram bot tokens, Cloudflare API t
 ## 10. Scope and limitations of this audit
 
 This is an initial source-level audit based on the repository tree, package manifest, Prisma schema and representative API/sender implementations. It does not claim that a build or tests were executed. Runtime compatibility and complete UI/API contract verification remain implementation-phase tasks.
+
+## Current implementation status (2026-12-22)
+
+Implemented on `feat/cloudflare-firebase-rtdb-migration`:
+- Firebase Google and Email/Password sign-in UI; browser API calls attach Firebase ID tokens.
+- Cryptographic Firebase ID-token verification with Google Secure Token JWKs and a strict administrator allowlist.
+- RTDB-backed group, image, settings, send-job, history, activity and statistics routes; the old placeholder `/api/init` behavior is disabled.
+- R2-backed image upload, deletion and signed media delivery.
+- AES-GCM encryption for the Telegram bot token.
+- Telegram Bot API `fetch` integration for bot validation, group tests and recent-chat discovery.
+- Cloudflare Queue producer and a separate consumer Worker for individual photo and media-group sends, retry, cancellation checks and job state updates.
+- OpenNext/Wrangler configurations and GitHub Actions validation/deployment workflows.
+
+Still outstanding before production:
+- Run and fix lint, TypeScript and OpenNext build checks to green on the latest branch head.
+- Create the R2 bucket and both Queues; configure Cloudflare Worker secrets and deploy both Workers.
+- Apply and verify `database.rules.json` in Firebase RTDB.
+- Supply Firebase Web App public config to the deployment environment.
+- Test end-to-end on a staging project, including Telegram send, album, retry, cancel and media access.
+- Import existing PostgreSQL records/media if they must be retained. No production database data has been copied or deleted.
+- Thumbnail derivatives are not yet generated; current preview URLs serve the original R2 object.
+
+The feature branch is not a production-ready replacement until the outstanding items pass. Keep the Vercel deployment and original PostgreSQL data intact during validation.
