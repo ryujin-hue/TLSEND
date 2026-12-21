@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -37,11 +37,6 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    // Auto-init user on first mount
-    fetch("/api/init");
-  }, []);
 
   const Sidebar = () => (
     <div className="flex flex-col h-full bg-gradient-to-b from-slate-900 to-slate-950 text-slate-300">
