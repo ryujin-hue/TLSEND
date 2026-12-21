@@ -1,30 +1,19 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
-import { APP_USER_ID } from "@/lib/config";
-import TelegramBot from "node-telegram-bot-api";
+import { getAdminSettings } from "@/lib/admin-settings";
+import { requireAdmin } from "@/lib/firebase-rtdb";
+import { telegramApi } from "@/lib/telegram-api";
+import { decryptTelegramToken } from "@/lib/telegram-token";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const admin = await requireAdmin(request);
+  if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: APP_USER_ID },
-    });
-
-    if (!user?.botToken) {
-      return NextResponse.json({ connected: false });
-    }
-
-    const bot = new TelegramBot(user.botToken);
-    try {
-      const me = await bot.getMe();
-      return NextResponse.json({
-        connected: true,
-        username: me.username,
-        firstName: me.first_name,
-      });
-    } catch (err) {
-      return NextResponse.json({ connected: false, error: "Invalid token" });
-    }
-  } catch (error) {
-    return NextResponse.json({ connected: false }, { status: 500 });
+    const settings = await getAdminSettings(admin);
+    const token = await decryptTelegramToken(settings);
+    if (!token) return NextResponse.json({ connected: false });
+    const me = await telegramApi<{ username?: string; first_name?: string }>(token, "getMe");
+    return NextResponse.json({ connected: true, username: me.username, firstName: me.first_name });
+  } catch {
+    return NextResponse.json({ connected: false, error: "Unable to verify bot token" });
   }
 }
