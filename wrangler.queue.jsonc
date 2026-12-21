@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tlsend-queue-consumer",
+  "main": "worker/queue-consumer.ts",
+  "compatibility_date": "2026-12-19",
+  "compatibility_flags": ["nodejs_compat"],
+  "r2_buckets": [
+    { "binding": "MEDIA_BUCKET", "bucket_name": "tlsend-media" }
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "tlsend-send-jobs",
+        "max_batch_size": 1,
+        "max_retries": 5,
+        "dead_letter_queue": "tlsend-send-jobs-dlq"
+      }
+    ]
+  },
+  "observability": { "enabled": true }
+}
