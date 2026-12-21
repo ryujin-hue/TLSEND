@@ -14,6 +14,7 @@ export async function POST(request: Request) {
       const image = await rtdbRequest<Record<string, any>>(admin, `images/${admin.uid}/${id}`, "GET");
       if (!image) continue;
       if (image.objectKey) await bucket.delete(image.objectKey);
+      if (image.thumbnailObjectKey) await bucket.delete(image.thumbnailObjectKey);
       await rtdbRequest(admin, `images/${admin.uid}/${id}`, "DELETE");
     }
     return NextResponse.json({ message: "Images deleted" });
