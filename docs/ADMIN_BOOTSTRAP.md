@@ -1,6 +1,6 @@
 # TLSEND Admin Bootstrap
 
-**Status:** Prepared for implementation; not applied to production Firebase.
+**Status:** Bootstrap endpoint implemented in the migration branch; not yet executed against production Firebase.
 **Firebase project:** `tlsend`
 **Realtime Database:** `https://tlsend-default-rtdb.asia-southeast1.firebasedatabase.app`
 
@@ -66,4 +66,4 @@ The zero timestamps above are placeholders only. The implementation must set rea
 
 ## Current limitation
 
-This document records the intended administrator bootstrap. It does not create the RTDB record, change Firebase rules, configure Cloudflare, or deploy the Worker. Those actions require the actual backend implementation and a verified deployment environment.
+The `/api/auth/verify` endpoint now verifies the existing Firebase ID token and then creates or updates the admin RTDB record while preserving `createdAt`. It will only succeed after the reviewed RTDB rules are applied. This code has not yet been executed against the live database; it does not change Firebase rules, configure Cloudflare resources, set secrets, or deploy either Worker.
