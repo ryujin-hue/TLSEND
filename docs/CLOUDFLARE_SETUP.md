@@ -64,3 +64,23 @@ The app requires both Workers to be deployed:
 - This repository does not copy historical PostgreSQL records into Firebase. A separate export/import migration with record counts and checksums is still required if existing production data must be retained.
 - Cloudflare resources, Firebase rules and secrets are not changed by GitHub commits. They must be configured in the respective dashboards or through authenticated deployment tooling.
 - Do not switch the production domain until both Workers and the Firebase rules/secrets have been validated.
+
+## GitHub Actions configuration for phone-friendly deployment
+
+The repository includes a manual workflow named **Deploy TLSEND to Cloudflare Workers**. Before running it, configure these GitHub repository settings:
+
+Repository → Settings → Secrets and variables → Actions → Secrets:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+- `MEDIA_URL_SIGNING_KEY`
+- `TELEGRAM_TOKEN_ENCRYPTION_KEY`
+- `FIREBASE_SERVICE_ACCOUNT_JSON`
+
+Repository → Settings → Secrets and variables → Actions → Variables:
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+
+The Cloudflare API token needs permission to deploy Workers, manage Worker secrets, bind R2 and Queues, and access the selected account. Never paste any of these secret values into chat or commit them to GitHub files.
+
+After the R2 bucket, queues, Firebase web app configuration and RTDB rules are ready, open the repository's Actions tab, select **Deploy TLSEND to Cloudflare Workers**, and run the workflow manually. The workflow deploys the app and queue consumer, then applies the encrypted Worker secrets.
