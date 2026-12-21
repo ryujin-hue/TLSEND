@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     const pageItems = await Promise.all(images.slice((page - 1) * take, page * take).map(async image => ({
       ...image,
       filePath: image.objectKey ? await createMediaUrl(image.objectKey) : null,
-      thumbnailPath: image.objectKey ? await createMediaUrl(image.objectKey) : null,
+      thumbnailPath: image.thumbnailObjectKey ? await createMediaUrl(image.thumbnailObjectKey) : image.objectKey ? await createMediaUrl(image.objectKey) : null,
     })));
     return NextResponse.json({ images: pageItems, total, page, take });
   } catch {
