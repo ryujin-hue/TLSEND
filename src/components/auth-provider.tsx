@@ -69,7 +69,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loading, user, configError, pathname, router]);
 
   const value = useMemo(() => ({ user, loading, configError }), [user, loading, configError]);
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {loading && pathname !== "/login" ? (
+        <main className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-200">
+          <p className="text-sm">Checking secure session…</p>
+        </main>
+      ) : children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
