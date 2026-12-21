@@ -8,7 +8,7 @@ export async function DELETE(request: Request) {
   try {
     const images = await listRecords<Record<string, any>>(admin, `images/${admin.uid}`);
     const bucket = await getMediaBucket();
-    await Promise.all(images.filter(image => image.objectKey).map(image => bucket.delete(image.objectKey)));
+    await Promise.all(images.flatMap(image => [image.objectKey, image.thumbnailObjectKey].filter(Boolean).map((key: string) => bucket.delete(key))));
     await rtdbRequest(admin, `images/${admin.uid}`, "DELETE");
     return NextResponse.json({ success: true });
   } catch {
