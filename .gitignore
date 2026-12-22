@@ -11,3 +11,8 @@ public/uploads/*
 !public/uploads/.gitkeep
 public/uploads/thumbs/*
 !public/uploads/thumbs/.gitkeep
+
+.open-next
+.wrangler
+.dev.vars
+cloudflare-env.d.ts

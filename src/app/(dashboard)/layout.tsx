@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { signOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase-client";
 
 const navItems = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -37,11 +39,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    // Auto-init user on first mount
-    fetch("/api/init");
-  }, []);
+  const handleSignOut = async () => { await signOut(getFirebaseAuth()); };
 
   const Sidebar = () => (
     <div className="flex flex-col h-full bg-gradient-to-b from-slate-900 to-slate-950 text-slate-300">
@@ -88,6 +86,9 @@ export default function DashboardLayout({
             <span className="text-xs text-slate-500">Global Account</span>
           </div>
         </div>
+        <Button variant="ghost" onClick={handleSignOut} className="mt-3 w-full justify-start text-slate-400 hover:bg-slate-800 hover:text-white">
+          Sign out
+        </Button>
       </div>
     </div>
   );

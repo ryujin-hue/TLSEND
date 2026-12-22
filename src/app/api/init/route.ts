@@ -1,27 +1,17 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
-import { APP_USER_ID } from "@/lib/config";
 
+// The former endpoint silently created a placeholder Prisma administrator.
+// It is intentionally disabled while the Firebase/RTDB migration is in progress.
 export async function GET() {
-  try {
-    let user = await prisma.user.findUnique({
-      where: { id: APP_USER_ID },
-    });
+  return NextResponse.json(
+    { ok: false, error: "Legacy initialization is disabled. Use Firebase authentication." },
+    { status: 410 },
+  );
+}
 
-    if (!user) {
-      user = await prisma.user.create({
-        data: {
-          id: APP_USER_ID,
-          email: "admin@localhost.com",
-          name: "Admin",
-          password: "unused",
-        },
-      });
-    }
-
-    return NextResponse.json({ success: true, user: { id: user.id, name: user.name, email: user.email } });
-  } catch (error) {
-    console.error("Init error:", error);
-    return NextResponse.json({ success: false, message: "Init failed" }, { status: 500 });
-  }
+export async function POST() {
+  return NextResponse.json(
+    { ok: false, error: "Admin bootstrap is not enabled until RTDB rules and backend writes are deployed." },
+    { status: 503 },
+  );
 }

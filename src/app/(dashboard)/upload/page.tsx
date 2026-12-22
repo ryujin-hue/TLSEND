@@ -62,7 +62,36 @@ export default function UploadPage() {
 
         try {
             const formData = new FormData();
-            pending.forEach(f => formData.append('files', f.file));
+            const dimensions: Array<{ width: number | null; height: number | null }> = [];
+            for (const item of pending) {
+                formData.append('files', item.file);
+                let thumbnail: Blob = item.file;
+                let width: number | null = null;
+                let height: number | null = null;
+                try {
+                    const bitmap = await createImageBitmap(item.file);
+                    width = bitmap.width;
+                    height = bitmap.height;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 300;
+                    canvas.height = 300;
+                    const context = canvas.getContext('2d');
+                    if (context) {
+                        const scale = Math.max(300 / bitmap.width, 300 / bitmap.height);
+                        const drawWidth = bitmap.width * scale;
+                        const drawHeight = bitmap.height * scale;
+                        context.drawImage(bitmap, (300 - drawWidth) / 2, (300 - drawHeight) / 2, drawWidth, drawHeight);
+                        const generated = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+                        if (generated) thumbnail = generated;
+                    }
+                    bitmap.close();
+                } catch {
+                    // Keep the original as a fallback thumbnail on browsers without image decoding support.
+                }
+                formData.append('thumbnails', thumbnail, `thumb-${item.file.name}.jpg`);
+                dimensions.push({ width, height });
+            }
+            formData.append('dimensions', JSON.stringify(dimensions));
 
             const res = await fetch('/api/images/upload', {
                 method: 'POST',

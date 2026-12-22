@@ -90,14 +90,14 @@ export default function SendPage() {
                     // Mock logs for UI based on completedSends increment
                     if (data.records) {
                         const newLogs = data.records.slice(0, 10).map((r: any) => ({
-                            msg: `Broadcast to "${r.group.title}": ${r.status.toUpperCase()}`,
+                            msg: `Broadcast to "${r.group?.title || r.groupId || "unknown group"}": ${r.status.toUpperCase()}`,
                             status: r.status,
                             time: new Date(r.updatedAt).toLocaleTimeString()
                         }));
                         setLogs(newLogs);
                     }
 
-                    if (data.status === 'completed' || data.status === 'failed' || data.status === 'cancelled') {
+                    if (data.status === 'completed' || data.status === 'partial' || data.status === 'failed' || data.status === 'cancelled') {
                         setSending(false);
                         toast.success(`Job ${data.status}`);
                     }
